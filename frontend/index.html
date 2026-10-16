@@ -105,7 +105,7 @@
                 <a href="https://aws.amazon.com/" class="skill-box" target="_blank" rel="noopener noreferrer">
                     <i class="fab fa-aws"></i>
                     <h3>AWS</h3>
-                    <p>Lambda, S3, SNS, EventBridge, IAM, CloudWatch - building serverless and event-driven architectures</p>
+                    <p>Lambda, S3, SNS, EventBridge, IAM, CloudWatch, ECS Fargate, ECR, ALB, VPC, Secrets Manager, and more</p>
                 </a>
                 <a href="https://www.python.org/" class="skill-box" target="_blank" rel="noopener noreferrer">
                     <i class="fab fa-python"></i>
@@ -120,7 +120,7 @@
                 <a href="https://www.terraform.io/" class="skill-box" target="_blank" rel="noopener noreferrer">
                     <i class="fas fa-code"></i>
                     <h3>Infrastructure as Code</h3>
-                    <p>Terraform - Managing AWS infrastructure with version control and automation</p>
+                    <p>Terraform and CloudFormation for managing AWS infrastructure with version control and automation</p>
                 </a>
                 <a href="https://github.com/" class="skill-box" target="_blank" rel="noopener noreferrer">
                     <i class="fab fa-github"></i>
@@ -132,16 +132,6 @@
                     <h3>Linux & Scripting</h3>
                     <p>Ubuntu, Amazon Linux - command line operations, Bash scripting, and system administration</p>
                 </a>
-                <a href="https://streamlit.io/" class="skill-box" target="_blank" rel="noopener noreferrer">
-                    <i class="fas fa-stream"></i>
-                    <h3>Development Frameworks</h3>
-                    <p>Streamlit, Flask, FastAPI, and Gradio for building interactive applications</p>
-                </a>
-                <a href="https://pytorch.org/" class="skill-box" target="_blank" rel="noopener noreferrer">
-                    <i class="fas fa-brain"></i>
-                    <h3>Machine Learning</h3>
-                    <p>PyTorch, Neural Networks, Computer Vision, and OCR implementation</p>
-                </a>
                 <a href="https://www.docker.com/" class="skill-box" target="_blank" rel="noopener noreferrer">
                     <i class="fab fa-docker"></i>
                     <h3>Docker</h3>
@@ -152,10 +142,20 @@
                     <h3>Kubernetes</h3>
                     <p>Container orchestration, Helm charts, security contexts, EKS deployments on AWS</p>
                 </a>
+                <a href="https://streamlit.io/" class="skill-box" target="_blank" rel="noopener noreferrer">
+                    <i class="fas fa-stream"></i>
+                    <h3>Development Frameworks</h3>
+                    <p>React, Flask, Streamlit, FastAPI, and Nginx for building full-stack and interactive applications</p>
+                </a>
+                <a href="https://pytorch.org/" class="skill-box" target="_blank" rel="noopener noreferrer">
+                    <i class="fas fa-brain"></i>
+                    <h3>Machine Learning</h3>
+                    <p>PyTorch, Neural Networks, Computer Vision, and OCR implementation</p>
+                </a>
                 <a href="https://aws.amazon.com/architecture/" class="skill-box" target="_blank" rel="noopener noreferrer">
                     <i class="fas fa-project-diagram"></i>
                     <h3>Architecture & APIs</h3>
-                    <p>Serverless, event-driven architectures, data pipelines, REST APIs, and API integration</p>
+                    <p>Serverless, event-driven, and containerized architectures, REST APIs, and API integration</p>
                 </a>
             </div>
         </section>
@@ -185,6 +185,27 @@
             <div class="project-grid">
                 <div class="project-section">
                     <h3 class="section-title">Cloud & Infrastructure</h3>
+
+                    <div class="project-card">
+                        <h3>Theory Trove</h3>
+                        <p>A fan theory board for Sarah J. Maas readers built as a full production deployment on AWS. React frontend served by Nginx and a Python Flask backend run as containers on ECS Fargate in private subnets. An Application Load Balancer handles routing in public subnets with path-based rules for frontend and API traffic. DynamoDB stores theories and reactions. SNS delivers contact form submissions. All secrets managed through AWS Secrets Manager. Custom VPC with public and private subnets, NAT Gateway, and Internet Gateway. HTTPS enforced via ALB listener rule with ACM certificate. Anonymous theory submissions with six Maasverse reactions per theory and IP rate limiting to prevent spam.</p>
+                        <div class="tech-stack">
+                            <span><i class="fab fa-aws"></i> ECS Fargate</span>
+                            <span><i class="fab fa-aws"></i> ECR</span>
+                            <span><i class="fab fa-aws"></i> ALB</span>
+                            <span><i class="fab fa-aws"></i> VPC</span>
+                            <span><i class="fab fa-aws"></i> DynamoDB</span>
+                            <span><i class="fab fa-aws"></i> SNS</span>
+                            <span><i class="fab fa-aws"></i> Secrets Manager</span>
+                            <span><i class="fab fa-aws"></i> Route 53</span>
+                            <span><i class="fab fa-docker"></i> Docker</span>
+                            <span><i class="fab fa-python"></i> Flask</span>
+                            <span><i class="fab fa-react"></i> React</span>
+                        </div>
+                        <a href="https://github.com/JenMagruder/TheoryTrove" target="_blank" rel="noopener noreferrer" class="project-link">
+                            <i class="fab fa-github"></i> View Project
+                        </a>
+                    </div>
 
                     <div class="project-card">
                         <h3>Kubernetes Security Audit</h3>
@@ -335,6 +356,18 @@
             <div class="blog-carousel">
                 <div class="blog-preview-card">
                     <div class="blog-meta">
+                        <span class="blog-date">September 2026</span>
+                        <span class="blog-category">AWS Projects</span>
+                    </div>
+                    <h3>A Theory Board for Book Fans</h3>
+                    <p class="blog-excerpt">I wanted to build something I actually cared about. Not another crud app. So I built Theory Trove, an anonymous fan theory board for the Maasverse.</p>
+                    <a href="blog/theorytrove.html" class="blog-read-more">
+                        Read More <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="blog-preview-card">
+                    <div class="blog-meta">
                         <span class="blog-date">July 2026</span>
                         <span class="blog-category">Kubernetes</span>
                     </div>
@@ -435,7 +468,6 @@
         let startX;
         let scrollLeft;
 
-        // Click and drag
         carousel.addEventListener('mousedown', (e) => {
             isDown = true;
             startX = e.pageX - carousel.offsetLeft;
@@ -455,7 +487,6 @@
 
         carousel.addEventListener('mousemove', (e) => {
             if (!isDown) {
-                // Hover scroll — edges of carousel trigger scrolling
                 const rect = carousel.getBoundingClientRect();
                 const x = e.clientX - rect.left;
                 const width = rect.width;

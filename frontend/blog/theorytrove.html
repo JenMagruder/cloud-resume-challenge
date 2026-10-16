@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Theory Board for Book Fans - Jen Magruder</title>
+    <meta name="description" content="I built Theory Trove, an anonymous fan theory board for the Maasverse. This is the story of how I built it.">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .blog-post {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        .blog-post-header {
+            margin-bottom: 3rem;
+        }
+
+        .blog-title {
+            font-size: 2.5rem;
+            color: var(--text-bright);
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .blog-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-dim);
+            margin-bottom: 2rem;
+            font-style: italic;
+            line-height: 1.6;
+        }
+
+        .blog-post-meta {
+            display: flex;
+            gap: 2rem;
+            color: var(--text-dim);
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .blog-post-meta i {
+            color: #81D8D0;
+            margin-right: 0.5rem;
+        }
+
+        .blog-content {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--text-color);
+        }
+
+        .blog-content h2 {
+            font-size: 1.8rem;
+            color: var(--text-bright);
+            margin-top: 3rem;
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .blog-content h3 {
+            font-size: 1.4rem;
+            color: #81D8D0;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .blog-content p {
+            margin-bottom: 1.5rem;
+        }
+
+        .blog-content ul, .blog-content ol {
+            margin-bottom: 1.5rem;
+            padding-left: 2rem;
+        }
+
+        .blog-content li {
+            margin-bottom: 0.5rem;
+        }
+
+        .blog-content code {
+            background: rgba(129, 216, 208, 0.08);
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #81D8D0;
+            border: 1px solid var(--border-color);
+        }
+
+        .blog-content pre {
+            background: #0a1420;
+            color: #c8d8f0;
+            padding: 1.5rem;
+            border-radius: 4px;
+            overflow-x: auto;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .blog-content pre code {
+            background: none;
+            color: #81D8D0;
+            padding: 0;
+            border: none;
+        }
+
+        .blog-content strong {
+            color: var(--text-bright);
+            font-weight: 600;
+        }
+
+        .blog-content em {
+            color: #81D8D0;
+            font-style: italic;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #81D8D0;
+            text-decoration: none;
+            font-weight: 500;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            gap: 0.75rem;
+        }
+
+        .back-link i {
+            transition: transform 0.3s ease;
+        }
+
+        .back-link:hover i {
+            transform: translateX(-3px);
+        }
+
+        .site-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1.2rem;
+            background: rgba(129, 216, 208, 0.1);
+            border: 1px solid #81D8D0;
+            border-radius: 4px;
+            color: #81D8D0;
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            margin-bottom: 2rem;
+        }
+
+        .site-link:hover {
+            background: #81D8D0;
+            color: var(--primary-color);
+        }
+
+        @media (max-width: 768px) {
+            .blog-post {
+                padding: 2rem 1rem;
+            }
+
+            .blog-title {
+                font-size: 2rem;
+            }
+
+            .blog-content {
+                font-size: 1rem;
+            }
+
+            .blog-post-meta {
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <article class="blog-post">
+        <a href="../index.html#blog" class="back-link">
+            <i class="fas fa-arrow-left"></i> Back to Portfolio
+        </a>
+
+        <header class="blog-post-header">
+            <h1 class="blog-title">A Theory Board for Book Fans</h1>
+            <p class="blog-subtitle">I wanted to build something I actually cared about. Not another crud app. So I built Theory Trove, an anonymous fan theory board for the Maasverse.</p>
+            <div class="blog-post-meta">
+                <span><i class="far fa-calendar"></i>September 2026</span>
+                <span><i class="far fa-clock"></i>15 min read</span>
+                <span><i class="fas fa-tag"></i>AWS Projects</span>
+            </div>
+            <a href="https://theorytrove.com" target="_blank" rel="noopener noreferrer" class="site-link">
+                <i class="fas fa-external-link-alt"></i> Visit theorytrove.com
+            </a>
+        </header>
+
+        <div class="blog-content">
+
+            <h2>Intro</h2>
+
+            <p>I am a stay at home mom, an AWS Community Builder, a self taught cloud engineer, and a book nerd. Not in that order on any given day.</p>
+
+            <p>I have always loved reading but it was ACOTAR that turned me into a collector. I picked it up, finished the series, moved on to Throne of Glass, and by the time I was done with that Crescent City was coming out. At some point between reading and rereading and buying special editions I realized I had become a collector. And I have no regrets about it.</p>
+
+            <p>I have been learning AWS for a while now and I have built projects that looked good for my resume and helped me with my job search. They were good projects. But I wanted to build something I actually cared about. Something for a fandom I love. Not another crud app.</p>
+
+            <p>With ACOTAR books 6 and 7 coming out it felt like the perfect time to build something that actually matters to me. So I built Theory Trove, an anonymous fan theory board for the Maasverse. A place where SJM fans can share their theories freely without negativity or arguing. Just theories, just the fandom, just good vibes.</p>
+
+            <p>This is the story of how I built it.</p>
+
+            <h2>What is Theory Trove</h2>
+
+            <p>Theory Trove is a web app built for the SJM fandom. Anyone can visit theorytrove.com and submit an anonymous theory about any book in the Maasverse, whether that is ACOTAR, Throne of Glass, Crescent City, or the crossover connections between all three.</p>
+
+            <p>Theories are limited to 280 characters. You can add tags like character names, book titles, or lore concepts so other fans can filter and browse by what they care about. You can also add an optional book and chapter reference if you have receipts to back up your theory.</p>
+
+            <p>There are no accounts. No usernames. No replies. Just theories.</p>
+
+            <p>Each theory can receive one of six Maasverse themed reactions: a star, a flame for Fireheart, a black heart for the mate bond, a moon for the Night Court, a sword for Throne of Glass, and a mask for the Dread Trove. You can only react once per theory per device so no spam.</p>
+
+            <p>There is a rules page that makes it clear: if you disagree with a theory, keep scrolling. This is not a debate space.</p>
+
+            <p>There is also a contact form if you need to reach me, and a Ko-fi link if you want to help keep the site running.</p>
+
+            <h2>The Tech Stack</h2>
+
+            <p>Before I get into the how, here is what I built this with.</p>
+
+            <p><strong>Frontend:</strong> React served by Nginx running in a Docker container on ECS Fargate. I chose React because I wanted a dynamic UI. Nginx handles serving the static build in production.</p>
+
+            <p><strong>Backend:</strong> Python and Flask. Also containerized and running on ECS Fargate. Flask handles all the API routes, DynamoDB calls, and SNS publishing.</p>
+
+            <p><strong>Database:</strong> Amazon DynamoDB. Two tables, one for theories and one for tracking reactions by IP address. I used DynamoDB Local during development so I could test without touching real AWS or spending money.</p>
+
+            <p><strong>Containers:</strong> Docker and Docker Compose for local development. Both containers run as non root users, which is a security best practice that most beginner projects skip. The frontend uses a multi stage Docker build so only the production Nginx image gets deployed, not the Node build environment.</p>
+
+            <p><strong>Container Registry:</strong> Amazon ECR to store the Docker images.</p>
+
+            <p><strong>Orchestration:</strong> Amazon ECS Fargate. No servers to manage. Fargate handles running the containers. I chose this over EKS because the Kubernetes control plane alone costs roughly $72 per month and I cannot afford that for a fan site.</p>
+
+            <p><strong>Networking:</strong> A custom VPC with public and private subnets. The ALB sits in the public subnets. The ECS tasks sit in the private subnets. A NAT Gateway allows the containers to pull images from ECR and reach AWS services without being directly exposed to the internet.</p>
+
+            <p><strong>Load Balancer:</strong> An Application Load Balancer routes traffic. Frontend requests go to port 8080. API requests matching the path <code>/api/*</code> route to the Flask backend on port 4567.</p>
+
+            <p><strong>DNS and SSL:</strong> Route 53 for the domain theorytrove.com and AWS Certificate Manager for the SSL certificate so the site runs on HTTPS.</p>
+
+            <p><strong>Notifications:</strong> Amazon SNS sends contact form submissions to my inbox. The email address is never exposed publicly.</p>
+
+            <p><strong>Secrets:</strong> AWS Secrets Manager stores the admin key used for the moderation delete endpoint.</p>
+
+            <p><strong>Observability:</strong> Amazon CloudWatch for container logs.</p>
+
+            <h2>Local Development</h2>
+
+            <p>Before anything went to AWS I needed to get everything running locally. I used Docker and Docker Compose to spin up three containers: the Flask backend, the React frontend, and DynamoDB Local.</p>
+
+            <p>DynamoDB Local is an official AWS tool that runs DynamoDB on your machine so you can develop without touching real AWS and without spending money. It runs in its own container and stores data in a local volume so it persists between restarts during development. I created a <code>bin/create-tables.sh</code> script to create both DynamoDB tables locally so I did not have to type long AWS CLI commands every time I needed a fresh environment.</p>
+
+            <p>One thing I want to highlight because most beginner tutorials skip it: both containers run as non root users. By default Docker containers run as root which is a security risk. I configured a non root user in both Dockerfiles. For the backend this was straightforward. For the frontend running Nginx as a non root user required a custom nginx.conf that points all temp directories to <code>/tmp</code> since non root users cannot write to the default Nginx cache directories. I also had to change the port from 80 to 8080 because non root users cannot bind to ports below 1024. It took some debugging but it was worth it.</p>
+
+            <p>The frontend also uses a multi stage Docker build. The first stage uses Node to install dependencies and build the React app into static files. The second stage copies only those static files into a clean Nginx image. This keeps the production image small and means Node never ships to production.</p>
+
+            <p>I created a <code>.dockerignore</code> file for both services. Without it Docker was trying to copy the entire <code>node_modules</code> folder into the build context which was over 200MB. That is a mistake you only make once. I also kept a <code>.gitignore</code> at the root to make sure AWS policy files, task definitions, and anything with sensitive information never made it to GitHub.</p>
+
+            <p>When I added the six Maasverse reactions and updated the schema I had to use <code>--force-recreate</code> to make sure Docker was not using a cached image with the old reaction format. Without it the frontend was still rendering the old single reaction count and the page was crashing.</p>
+
+            <p>You might wonder why I used Docker Compose locally instead of Kubernetes. Honestly I thought about it. But if I had used Kubernetes locally everyone would have asked why I did not deploy to EKS. And I would have had to explain that the EKS control plane costs $72 per month and I cannot afford that for a fan site. The whole decision came down to one question: how can I save money?</p>
+
+            <h2>The Frontend</h2>
+
+            <p>The frontend is a React app served by Nginx. I wanted it to feel like the Maasverse, not like a generic tech project. So I made real design decisions.</p>
+
+            <p>For the font I chose IM Fell English from Google Fonts. It has that old printing press feel, like something you would find in a grimoire or an ancient library, which I love. It fits the world Sarah J. Maas has built perfectly.</p>
+
+            <p>For the color palette I looked at every SJM book cover across all three series including the newly revealed ACOTAR books 6 and 7 covers. The result is a dark theme built around jewel tones: sapphire for ACOTAR, emerald for Throne of Glass, deep crimson for Crescent City, violet for the Valkyrie Cycle, and gold for crossover theories. Each theory card gets a colored border and label based on its tags. Dark background, warm cream text.</p>
+
+            <p>Between each section of the page I added faint SVG dividers. A deer silhouette, a mountain icon, and a compass star. Each one is transparent enough to feel atmospheric without competing with the content.</p>
+
+            <p>The theory cards display the theory text in italics, the tags as colored outlined badges, the book reference, the date, and the six reaction buttons. Each reaction button grays out after you click it so you cannot spam it. The grayed out state persists across page refreshes using localStorage on the frontend, and the actual rate limiting happens on the backend using DynamoDB so it cannot be cheated by clearing your browser storage.</p>
+
+            <p>The filter bar at the top lets you browse by series. Click ACOTAR and you only see theories tagged with ACOTAR. Click ALL and everything comes back.</p>
+
+            <p>There is also a Rules page and a Contact page, both accessible from the nav. The footer on every page has a link to the Ko-fi page for anyone who wants to help keep the site running.</p>
+
+            <h2>The Backend</h2>
+
+            <p>The backend is a Python Flask app running in a Docker container on ECS Fargate. It handles five API routes.</p>
+
+            <p><code>GET /api/health</code> is a simple health check endpoint. The ALB pings this to confirm the container is alive before routing traffic to it.</p>
+
+            <p><code>GET /api/theories</code> queries DynamoDB for all theories newest first and returns them as JSON to the frontend.</p>
+
+            <p><code>POST /api/theories</code> receives a theory submission, validates that the text is not empty and is under 280 characters, and writes it to DynamoDB with a UUID, timestamp, tags, reference, and a reactions map initialized to zero for all six reaction types.</p>
+
+            <p><code>POST /api/theories/&lt;theory_id&gt;/react</code> handles reactions. This was the most interesting route to build. When someone clicks a reaction the backend checks a second DynamoDB table called theory-trove-reactions. The table stores a composite key of the user's IP address and the reaction type. If that combination already exists it returns a 409 and the reaction is not counted. If it does not exist it writes the record and increments the reaction count on the theory. This means each IP address can only give each reaction type once per theory. You cannot spam the star button and you cannot cheat it by clearing your browser because the check happens server side.</p>
+
+            <p><code>POST /api/contact</code> receives a name, subject, and message from the contact form and publishes it to an SNS topic which delivers it to my inbox. The email address is never exposed publicly.</p>
+
+            <p><code>DELETE /api/admin/theories/&lt;theory_id&gt;</code> is the moderation endpoint. If someone submits something mean or inappropriate I can delete it by sending a DELETE request with a secret admin key in the request header. The key is stored in AWS Secrets Manager, not hardcoded anywhere. ECS pulls it from Secrets Manager at runtime via the task definition. This keeps the key out of my code and out of GitHub.</p>
+
+            <p>CloudWatch logging is wired up so every request gets logged. If something breaks in production I can go to CloudWatch and see exactly what happened.</p>
+
+            <h2>Deploying to AWS</h2>
+
+            <p>This was the most involved part of the project and honestly the most satisfying when it finally worked.</p>
+
+            <p>The first thing I did was push both Docker images to Amazon ECR. I built and tagged each image locally and pushed them to their respective repositories. ECR stores them so ECS can pull them at runtime.</p>
+
+            <p>I created a custom VPC instead of using the default. The VPC has two public subnets and two private subnets across two availability zones. The ALB sits in the public subnets. The ECS tasks run in the private subnets. A NAT Gateway sits in the public subnet and allows the containers to reach ECR and AWS services without being directly exposed to the internet. An Internet Gateway handles traffic in and out of the VPC.</p>
+
+            <p>For security groups I followed least privilege. The ALB security group accepts traffic from anyone on ports 80 and 443. The ECS security group only accepts traffic from the ALB security group on ports 4567 and 8080. Nobody can reach the containers directly.</p>
+
+            <p>The ECS task definition defines both containers, their images, their ports, their environment variables, their log configuration pointing to CloudWatch, and the secret pulled from Secrets Manager for the admin key. The task role gives the containers permission to read and write to DynamoDB and publish to SNS. The execution role gives ECS permission to pull images from ECR and write logs to CloudWatch.</p>
+
+            <p>The ALB has two listeners. Port 80 redirects to HTTPS. Port 443 forwards to the frontend target group by default and routes anything matching <code>/api/*</code> to the backend target group. This means the frontend and backend share one domain and one load balancer with no CORS issues.</p>
+
+            <p>For the domain I registered theorytrove.com through Route 53. I requested an SSL certificate through AWS Certificate Manager using DNS validation. Route 53 made the DNS validation easy since both the domain and the hosted zone are in the same AWS account. Once the certificate was issued I added the HTTPS listener to the ALB with the certificate attached.</p>
+
+            <p>Then I typed theorytrove.com into my browser and it loaded. Pretty nice moment.</p>
+
+            <h2>What I Learned</h2>
+
+            <p>Running Nginx as a non root user was something I had already worked through in a previous project but it was a good reminder of why it matters. The custom nginx.conf pointing temp directories to <code>/tmp</code> and running on port 8080 instead of 80 are not optional when you care about security. Every project I do reinforces these habits.</p>
+
+            <p>The ACM certificate validation took longer than I expected. I added the CNAME records to Route 53 and then waited almost two hours for the certificate to go from pending to issued. It turned out I was missing the validation record for the www subdomain. Once I added that it validated much faster. Always check that both the root domain and the www subdomain have their validation records.</p>
+
+            <p>DynamoDB schema changes are not forgiving in local development. When I changed the reactions field from a single number to a map of six reaction types the old test theories in DynamoDB Local caused the frontend to crash. React tried to render an object as text and the whole page went black. I had to wipe the local DynamoDB data and start fresh. In production you would handle this with a data migration but for local development starting fresh was the right call.</p>
+
+            <p>The NAT Gateway is expensive. At roughly $32 per month it is the biggest cost driver in this project. It is necessary because the ECS tasks are in private subnets and need a way to reach ECR and AWS services without being on the public internet. I knew this going in and I made the decision deliberately. Private subnets with a NAT Gateway is the right architecture even if it costs more.</p>
+
+            <p>AWS Secrets Manager was easier to use than I expected. Storing the admin key there instead of hardcoding it took maybe ten extra minutes and it means the key never touches my code or GitHub. Worth it every time.</p>
+
+            <h2>What is Next</h2>
+
+            <p>Theory Trove is up but it is not done.</p>
+
+            <p>The first thing I want to add is Cloudflare Turnstile for bot protection on the submission form. Right now I have IP rate limiting on the backend for reactions but the theory submission form has no bot protection. Honestly I forgot to add it in the first place. Turnstile is free, invisible to users, and does not require solving a puzzle. It is on the list.</p>
+
+            <p>Next is CodePipeline. Right now deploying a change means building the Docker image locally, pushing to ECR, and updating the ECS service manually. I want a proper CI/CD pipeline where pushing to GitHub triggers a build and deployment automatically. CodePipeline, CodeBuild, and CodeDeploy will handle that.</p>
+
+            <p>I also want to add a fan art section for licensed artists. SJM has a licensing program and a lot of artists in this fandom have licenses for their work. I want to give them a space to share it on Theory Trove. This will require S3 for image storage, a more robust moderation workflow, and some additional DynamoDB schema work.</p>
+
+            <p>And eventually I want to migrate the infrastructure to Terraform. Right now everything was provisioned manually through the AWS CLI. Terraform will make it reproducible, version controlled, and easier to tear down and rebuild.</p>
+
+            <p>If you made it this far thank you for reading. If you are an SJM fan go submit a theory at <a href="https://theorytrove.com" target="_blank" rel="noopener noreferrer" style="color: #81D8D0;">theorytrove.com</a>. And if you are a cloud engineer just getting started I hope this showed you that you do not have to build boring projects to learn AWS.</p>
+
+            <hr style="margin: 3rem 0; border: none; border-top: 1px solid var(--border-color);">
+
+            <p><em>Unofficial fan site. All characters and lore belong to Sarah J. Maas and Bloomsbury Publishing. No affiliation or endorsement implied.</em></p>
+
+            <p><strong>Want to see the code?</strong> Check out the <a href="https://github.com/JenMagruder/TheoryTrove" target="_blank" rel="noopener noreferrer" style="color: #81D8D0;">GitHub repository</a> or connect with me on <a href="https://www.linkedin.com/in/jennifer-magruder" target="_blank" rel="noopener noreferrer" style="color: #81D8D0;">LinkedIn</a>.</p>
+
+        </div>
+
+        <a href="../index.html#blog" class="back-link" style="margin-top: 3rem;">
+            <i class="fas fa-arrow-left"></i> Back to Portfolio
+        </a>
+    </article>
+</body>
+</html>
