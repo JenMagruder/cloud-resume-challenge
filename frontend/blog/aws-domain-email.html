@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Build Your Own Custom Domain Email on AWS with Gmail - Jen Magruder</title>
+    <meta name="description" content="How to get an email address at your own domain without paying for a mailbox. SES, Lambda, S3, Route 53, and Terraform. Under a dollar a month.">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .blog-post {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        .blog-post-header {
+            margin-bottom: 3rem;
+        }
+
+        .blog-title {
+            font-size: 2.5rem;
+            color: var(--text-bright);
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .blog-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-dim);
+            margin-bottom: 2rem;
+            font-style: italic;
+            line-height: 1.6;
+        }
+
+        .blog-post-meta {
+            display: flex;
+            gap: 2rem;
+            color: var(--text-dim);
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .blog-post-meta i {
+            color: #81D8D0;
+            margin-right: 0.5rem;
+        }
+
+        .blog-content {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--text-color);
+        }
+
+        .blog-content h2 {
+            font-size: 1.8rem;
+            color: var(--text-bright);
+            margin-top: 3rem;
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .blog-content h3 {
+            font-size: 1.4rem;
+            color: #81D8D0;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .blog-content p {
+            margin-bottom: 1.5rem;
+        }
+
+        .blog-content ul, .blog-content ol {
+            margin-bottom: 1.5rem;
+            padding-left: 2rem;
+        }
+
+        .blog-content li {
+            margin-bottom: 0.5rem;
+        }
+
+        .blog-content code {
+            background: rgba(129, 216, 208, 0.08);
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #81D8D0;
+            border: 1px solid var(--border-color);
+        }
+
+        .blog-content pre {
+            background: #0a1420;
+            color: #c8d8f0;
+            padding: 1.5rem;
+            border-radius: 4px;
+            overflow-x: auto;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .blog-content pre code {
+            background: none;
+            color: #81D8D0;
+            padding: 0;
+            border: none;
+        }
+
+        .blog-content strong {
+            color: var(--text-bright);
+            font-weight: 600;
+        }
+
+        .blog-content em {
+            color: #81D8D0;
+            font-style: italic;
+        }
+
+        .blog-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        .blog-content th {
+            background: rgba(129, 216, 208, 0.1);
+            color: var(--text-bright);
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border: 1px solid var(--border-color);
+        }
+
+        .blog-content td {
+            padding: 0.65rem 1rem;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            vertical-align: top;
+        }
+
+        .blog-content tr:nth-child(even) td {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #81D8D0;
+            text-decoration: none;
+            font-weight: 500;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            gap: 0.75rem;
+        }
+
+        .back-link i {
+            transition: transform 0.3s ease;
+        }
+
+        .back-link:hover i {
+            transform: translateX(-3px);
+        }
+
+        .github-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1.2rem;
+            background: rgba(129, 216, 208, 0.1);
+            border: 1px solid #81D8D0;
+            border-radius: 4px;
+            color: #81D8D0;
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            margin-bottom: 2rem;
+        }
+
+        .github-link:hover {
+            background: #81D8D0;
+            color: var(--primary-color);
+        }
+
+        .warning-box {
+            background: rgba(255, 200, 0, 0.07);
+            border: 1px solid rgba(255, 200, 0, 0.3);
+            border-radius: 4px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-color);
+            font-size: 0.95rem;
+        }
+
+        .warning-box strong {
+            color: #f0c040;
+        }
+
+        @media (max-width: 768px) {
+            .blog-post {
+                padding: 2rem 1rem;
+            }
+
+            .blog-title {
+                font-size: 2rem;
+            }
+
+            .blog-content {
+                font-size: 1rem;
+            }
+
+            .blog-post-meta {
+                gap: 1rem;
+            }
+
+            .blog-content table {
+                font-size: 0.85rem;
+            }
+
+            .blog-content td, .blog-content th {
+                padding: 0.5rem 0.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <article class="blog-post">
+        <a href="../index.html#blog" class="back-link">
+            <i class="fas fa-arrow-left"></i> Back to Portfolio
+        </a>
+
+        <header class="blog-post-header">
+            <h1 class="blog-title">Build Your Own Custom Domain Email on AWS with Gmail</h1>
+            <p class="blog-subtitle">How to get an email address at your own domain without paying for a mailbox. Under a dollar a month. Everything in Terraform.</p>
+            <div class="blog-post-meta">
+                <span><i class="far fa-calendar"></i>November 2026</span>
+                <span><i class="far fa-clock"></i>15 min read</span>
+                <span><i class="fas fa-tag"></i>AWS, Terraform, SES</span>
+            </div>
+            <a href="https://github.com/JenMagruder/aws-domain-email" target="_blank" rel="noopener noreferrer" class="github-link">
+                <i class="fab fa-github"></i> View on GitHub
+            </a>
+        </header>
+
+        <div class="blog-content">
+
+            <p>Here is how to get an email address at your own domain without paying for a mailbox. I built mine on AWS. Mail comes in through Amazon SES and lands in my Gmail. I reply from Gmail and it goes out as my domain address. On the free tier it costs about 50 cents a month. That is just the Route 53 hosted zone, and new account credits can cover even that. Everything is in Terraform.</p>
+
+            <h2>Why build it this way</h2>
+
+            <ul>
+                <li>It is cheap. Under a dollar a month, even past free tier.</li>
+                <li>You keep Gmail. Same inbox, same apps, same search.</li>
+                <li>You own it. No mailbox subscription to cancel or lose.</li>
+                <li>You learn a lot. SES, Lambda, S3, Route 53, IAM, and Terraform, all in one small project.</li>
+                <li>It is real. You use it every day, so it is a portfolio project you can actually talk about.</li>
+            </ul>
+
+            <h2>How it works</h2>
+
+            <h3>Getting mail</h3>
+            <ol>
+                <li>Someone emails YOUR_MAILBOX@YOUR_DOMAIN.</li>
+                <li>Your domain's MX record sends it to SES. MX stands for Mail Exchange. It is the DNS record that says which server takes email for your domain.</li>
+                <li>An SES receipt rule matches your address and scans it for spam and viruses.</li>
+                <li>SES saves the raw email to S3.</li>
+                <li>SES runs a small Lambda function.</li>
+                <li>The Lambda changes the From line to your domain address, keeps the real sender in Reply-To, and sends it to your Gmail.</li>
+            </ol>
+
+            <p>Why change From? SES won't send mail pretending to be from someone else's domain. Reply-To makes sure hitting reply still goes to the right person.</p>
+
+            <h3>Sending mail</h3>
+            <ol>
+                <li>You write in Gmail and pick your domain address in the From dropdown.</li>
+                <li>Gmail sends it through SES using an SMTP login Terraform creates.</li>
+                <li>SES signs it with DKIM. DKIM stands for DomainKeys Identified Mail. It is a digital signature that proves the email came from your domain and nobody changed it.</li>
+                <li>The other person sees your domain address, not your Gmail.</li>
+            </ol>
+
+            <h3>What you are building</h3>
+
+            <table>
+                <tr><th>Piece</th><th>What it does</th></tr>
+                <tr><td>Route 53 records</td><td>MX, DKIM, SPF, and DMARC for your domain</td></tr>
+                <tr><td>SES identities</td><td>Your domain, plus your Gmail while you are in the sandbox</td></tr>
+                <tr><td>S3 bucket</td><td>Holds raw incoming mail, deleted after 90 days</td></tr>
+                <tr><td>Lambda</td><td>Forwards each email to Gmail</td></tr>
+                <tr><td>SES receipt rule</td><td>Sends mail for your address to S3, then the Lambda</td></tr>
+                <tr><td>IAM user</td><td>The SMTP login Gmail uses to send as your domain</td></tr>
+            </table>
+
+            <h2>The cons</h2>
+
+            <p>It is not a real mail provider. You need to know what you are building.</p>
+
+            <p>Sending takes two extra steps. Out of the box, this only receives. Your domain address can not send anything until you connect it to Gmail in Step 3. Until then, replies go out from your Gmail. After that, you are still in the SES sandbox. The sandbox only delivers to addresses you have verified. Forwarding to your own Gmail works because you verify it. Emailing a recruiter, a client, or anyone else bounces. So does replying to them. You have to request production access in Step 4. It is usually approved in about a day, but it can be denied.</p>
+
+            <p>Gmail is your mailbox. There is no separate inbox, webmail, or IMAP. Lose that Gmail and you lose your domain email too.</p>
+
+            <p>You can not sign in with it. Your domain address is not a Google account. It is an alias Gmail sends as. Regular email and password signups work fine, and the codes get forwarded to you.</p>
+
+            <p>Everything says "via YOUR_BRAND." The Lambda has to rewrite From. So Gmail filters that sort by sender won't work the way you would expect. Reply-To still points to the real person.</p>
+
+            <p>The sender's signature gets stripped. Forwarding changes the message, so their DKIM signature won't match anymore. Spam filtering is mostly up to the SES scan.</p>
+
+            <p>40 MB limit. SES caps messages at 40 MB in and out. Big attachments can fail.</p>
+
+            <p>One active rule set per region. If your account already receives email with SES, add your rule to that set.</p>
+
+            <p>Only some regions receive email. us-east-1, us-west-2, and eu-west-1 work. Check before you pick.</p>
+
+            <p>A long lived access key. Gmail's "Send mail as" needs a username and password. That means an IAM user with a static key. You can lock it down to your one address, but rotate it now and then.</p>
+
+            <p>Best practices for that key:</p>
+            <ul>
+                <li>Rotate it every 90 days. Run <code>terraform apply -replace="aws_iam_access_key.smtp[0]"</code>, then paste the new password into Gmail.</li>
+                <li>Only store it in Gmail. Not in a notes app, a text file, or a password you reuse.</li>
+                <li>Use it for one thing. This key is only for Gmail sending. Never use it for the AWS CLI or anything else.</li>
+                <li>Check when it was last used. In IAM, open the SMTP user and look at "Last used." If it was used when you were not sending, delete it.</li>
+                <li>Lock down the account around it. Turn on MFA for your root user and your admin user. Do not use the root user day to day.</li>
+                <li>If it leaks, delete it first, ask questions later. Delete the key in IAM, then run terraform apply to make a new one.</li>
+            </ul>
+
+            <p>You are the help desk. If mail stops, it is on you. You will be reading Lambda logs and DNS records.</p>
+
+            <p>It is more work than a paid mailbox, but it is a good learning experience. If you just want email, pay for a mailbox. This is for people who want to learn how email works and want a real project to show for it.</p>
+
+            <h2>Security risks to know</h2>
+
+            <p>This setup works, but it has gaps. Here is what to watch for and what you can do about it now. Part 2 fixes these.</p>
+
+            <ol>
+                <li><strong>Reporting spam can hurt your own domain.</strong> Forwarded mail comes from your domain through your SES account. If you hit "Report spam" in Gmail, that counts as a complaint against you. Too many and AWS can pause your sending. Delete junk instead, or set up a Gmail filter on [SPAM?].</li>
+                <li><strong>A leaked SMTP key lets someone send as you.</strong> It only works for your one address, but that is exactly what a scammer wants. If it ever leaks, delete the key in IAM and run terraform apply to make a new one.</li>
+                <li><strong>Your state file is not encrypted.</strong> It sits in your project folder with the SMTP password inside. Anyone who gets that folder gets the password. Keep it off shared drives and out of GitHub.</li>
+                <li><strong>Raw emails sit in S3 for 90 days.</strong> Anyone with S3 access to your AWS account can read them. Turn on MFA for your AWS account, and lower retention_days if you do not need them that long.</li>
+                <li><strong>People can fake email from your domain until you tighten DMARC.</strong> p=none only reports. Move to p=quarantine once your reports look clean, like in Step 4.</li>
+                <li><strong>Mail can arrive unencrypted.</strong> tls_policy = "Optional" accepts mail from servers that do not use TLS. Change it to "Require" if you are okay with some senders bouncing.</li>
+                <li><strong>Someone could flood your address.</strong> Every email costs a little and runs the Lambda. The budget alert from Before you start makes sure a surprise bill can not sneak up on you.</li>
+            </ol>
+
+            <h2>What it costs</h2>
+
+            <p>On the free tier, about 50 cents a month. Past free tier, about 60 to 75 cents. Most of that is the Route 53 hosted zone. Your domain is a separate yearly cost. If you already have a personal website on your own domain in Route 53, like a portfolio site or your Cloud Resume Challenge, you are already paying for both. This just adds email.</p>
+
+            <p>These numbers assume a few hundred small emails a month.</p>
+
+            <table>
+                <tr><th>Service</th><th>AWS price</th><th>Free tier</th><th>Past free tier</th></tr>
+                <tr><td>Route 53 hosted zone</td><td>$0.50 per zone per month</td><td>No free tier</td><td>$0.50</td></tr>
+                <tr><td>SES receiving</td><td>$0.10 per 1,000 emails</td><td>Covered by new account credits</td><td>About $0.10</td></tr>
+                <tr><td>SES sending</td><td>$0.10 per 1,000 emails</td><td>Covered by new account credits</td><td>Pennies</td></tr>
+                <tr><td>Lambda</td><td>$0.20 per million requests</td><td>Always free: 1 million requests per month</td><td>$0</td></tr>
+                <tr><td>S3</td><td>Storage plus requests</td><td>Covered by new account credits</td><td>Pennies</td></tr>
+                <tr><td>CloudWatch Logs</td><td>Per GB ingested</td><td>Covered by new account credits</td><td>Pennies</td></tr>
+                <tr><td><strong>Total</strong></td><td></td><td>About $0.50, or $0 while credits last</td><td>About $0.60 to $0.75</td></tr>
+            </table>
+
+            <h3>Compared to paying for email</h3>
+
+            <table>
+                <tr><th>Option</th><th>Monthly cost</th><th>The catch</th></tr>
+                <tr><td>Cloudflare Email Routing</td><td>$0</td><td>Receive only. Your DNS has to move to Cloudflare.</td></tr>
+                <tr><td>This build</td><td>About $0.10 to $0.25 on top of the hosted zone</td><td>You set it up and fix it yourself</td></tr>
+                <tr><td>iCloud+</td><td>$0.99 for the 50 GB plan</td><td>You use iCloud Mail, not Gmail.</td></tr>
+                <tr><td>Zoho Mail Lite</td><td>$1 per user for 5 GB</td><td>You live in Zoho's app, not Gmail</td></tr>
+                <tr><td>Fastmail Individual</td><td>$5 billed yearly</td><td>One user. Great app, but it is not Gmail.</td></tr>
+                <tr><td>Google Workspace Business Starter</td><td>$7 per user billed yearly</td><td>A real Google account. "Sign in with Google" works.</td></tr>
+            </table>
+
+            <p>If your domain already lives in Route 53, you are paying for the hosted zone either way. So this build only adds pennies. The only thing cheaper is free forwarding like Cloudflare, and that can not send. iCloud+ comes close if you are already on Apple. Everything else costs more, and none of them let you keep Gmail.</p>
+
+            <h2>Before you start</h2>
+
+            <p>What you need:</p>
+            <ul>
+                <li>An AWS account you can use from the AWS CLI with admin access</li>
+                <li>A domain with a public hosted zone in Route 53, in that same account</li>
+                <li>A Gmail account to forward to</li>
+                <li>Terraform 1.10 or newer (<code>terraform version</code>)</li>
+                <li>The AWS CLI, logged into the right account</li>
+            </ul>
+
+            <p>Fill in your values before you start. Every placeholder in this post is one of these:</p>
+
+            <table>
+                <tr><th>Placeholder</th><th>What it is</th><th>Example</th></tr>
+                <tr><td>YOUR_DOMAIN</td><td>Your domain, with a Route 53 hosted zone</td><td>example.com</td></tr>
+                <tr><td>YOUR_MAILBOX</td><td>The part before the @</td><td>hello</td></tr>
+                <tr><td>YOUR_GMAIL</td><td>Where mail gets forwarded</td><td>someone@gmail.com</td></tr>
+                <tr><td>YOUR_REGION</td><td>An SES region that receives email</td><td>us-east-1</td></tr>
+                <tr><td>YOUR_BRAND</td><td>Shows in Gmail as "Sender via YOUR_BRAND"</td><td>MyBrand</td></tr>
+                <tr><td>YOUR_NAME</td><td>Your name in Gmail's Send mail as</td><td>Your Name</td></tr>
+            </table>
+
+            <p>Pick a region that receives email. Not every region does. us-east-1, us-west-2, and eu-west-1 all work. Check the SES receiving endpoints for the current list.</p>
+
+            <p>Set up a budget alert before you build anything. AWS won't warn you if something starts costing money. A budget will.</p>
+            <ol>
+                <li>In the AWS console, search for Budgets.</li>
+                <li>Click Create budget, then Use a template, then Monthly cost budget.</li>
+                <li>Set an amount you would be surprised to see, like $10.</li>
+                <li>Enter the email you want alerts sent to.</li>
+                <li>Click Create budget.</li>
+            </ol>
+
+            <h2>Step 1: Get the code</h2>
+
+            <p>All the code is on GitHub.</p>
+
+<pre><code>git clone https://github.com/JenMagruder/aws-domain-email.git
+cd aws-domain-email
+cp terraform.tfvars.example terraform.tfvars</code></pre>
+
+            <p>On Windows PowerShell, use <code>copy</code> instead of <code>cp</code>.</p>
+
+            <p>Open <code>terraform.tfvars</code> and put in your values from the table above. You do not need to change anything else.</p>
+
+            <table>
+                <tr><th>File</th><th>What it does</th></tr>
+                <tr><td>main.tf</td><td>The whole build: DNS, SES, the S3 bucket, the Lambda, the receipt rule, and the SMTP user</td></tr>
+                <tr><td>variables.tf</td><td>The settings you can change</td></tr>
+                <tr><td>terraform.tfvars.example</td><td>A template for your own values</td></tr>
+                <tr><td>versions.tf</td><td>Terraform version and providers</td></tr>
+                <tr><td>outputs.tf</td><td>Prints your SMTP login after you apply</td></tr>
+                <tr><td>lambda/forwarder.py</td><td>Forwards each email to Gmail</td></tr>
+                <tr><td>.gitignore</td><td>Keeps your secrets and your real values off GitHub</td></tr>
+            </table>
+
+            <div class="warning-box">
+                <strong>Keep your secrets off GitHub.</strong> Your state file will have your SMTP password in it, in plain text. <code>terraform.tfvars</code> has your real domain and Gmail. The repo's .gitignore already keeps both off GitHub. If you push your own copy, run <code>git status</code> first and make sure neither one shows up. Never paste the SMTP password anywhere, including the README, commit messages, or screenshots.
+            </div>
+
+            <h2>Step 2: Preflight checks and apply</h2>
+
+            <p>Do these before you apply. Each one catches something that is a pain to fix later.</p>
+
+            <p><strong>1. No MX record yet.</strong> If your domain already gets email somewhere, this would take it over.</p>
+<pre><code># Mac or Linux
+dig MX YOUR_DOMAIN +short
+
+# Windows PowerShell
+Resolve-DnsName YOUR_DOMAIN -Type MX</code></pre>
+            <p>Nothing back, or just an SOA line, means you are good.</p>
+
+            <p><strong>2. No active receipt rule set.</strong> Only one can be active per region.</p>
+<pre><code>aws ses describe-active-receipt-rule-set --region YOUR_REGION</code></pre>
+            <p>No output means you are good.</p>
+
+            <p><strong>3. Right account.</strong> The hosted zone has to be in the account you deploy to.</p>
+<pre><code>aws route53 list-hosted-zones-by-name --dns-name YOUR_DOMAIN --query "HostedZones[0].Name" --output text</code></pre>
+            <p>It should print your domain with a dot at the end.</p>
+
+            <p><strong>4. Nothing blocks IAM users.</strong> If your account is in an AWS Organization with an SCP that denies <code>iam:CreateUser</code>, set <code>create_smtp_user = false</code>. You will still get mail. You just won't be able to send from Gmail.</p>
+
+            <p>Then apply:</p>
+<pre><code>terraform init
+terraform plan
+terraform apply</code></pre>
+
+            <p>Read the plan before you type yes. It should say 30 to add, 0 to change, 0 to destroy. If anything says change or destroy, stop and figure out why.</p>
+
+            <h2>Step 3: Verify, test, and connect Gmail</h2>
+
+            <p>Check YOUR_GMAIL for an email from Amazon Web Services and click the link. The Lambda can not forward to you until you do this.</p>
+
+            <p>Then check that your domain verified:</p>
+<pre><code>aws sesv2 get-email-identity --email-identity YOUR_DOMAIN --region YOUR_REGION \
+  --query "{dkim:DkimAttributes.Status,mailfrom:MailFromAttributes.MailFromDomainStatus}"</code></pre>
+            <p>Both should say SUCCESS. If they say PENDING, give DNS up to an hour.</p>
+
+            <p>Send a test from any other email account to YOUR_MAILBOX@YOUR_DOMAIN. In about a minute it should show up in your Gmail as "Their Name via YOUR_BRAND."</p>
+
+            <p>Did not show up? Check the Lambda logs:</p>
+<pre><code>aws logs tail /aws/lambda/YOUR_DOMAIN_WITH_DASHES-mail-forwarder --since 30m --region YOUR_REGION</code></pre>
+            <p>YOUR_DOMAIN_WITH_DASHES is your domain with dashes instead of dots. So example.com becomes example-com.</p>
+
+            <p>Get your SMTP login:</p>
+<pre><code>terraform output smtp_username
+terraform output -raw smtp_password</code></pre>
+            <p>The username is fine to see. The password is a real secret. Copy it straight into Gmail and do not paste it anywhere else.</p>
+
+            <p>Set up Gmail "Send mail as" on a computer (the Gmail phone app does not have these settings):</p>
+            <ol>
+                <li>In Gmail, click the gear, then See all settings.</li>
+                <li>Open the Accounts and Import tab.</li>
+                <li>Under Send mail as, click Add another email address.</li>
+                <li>Fill in your name and YOUR_MAILBOX@YOUR_DOMAIN. Check "Treat as an alias." Click Next Step.</li>
+                <li>SMTP Server: <code>email-smtp.YOUR_REGION.amazonaws.com</code>, Port: 587, enter your username and password, TLS selected. Click Add Account.</li>
+                <li>Gmail emails a confirmation code to your domain address. Your forwarder sends it right back to Gmail. Click the link or enter the code.</li>
+                <li>Under When replying to a message, pick "Reply from the same address the message was sent to."</li>
+            </ol>
+
+            <p>Now your domain address shows up in the From dropdown. When you reply to mail sent to it, Gmail uses it automatically.</p>
+
+            <h2>Step 4: Get out of the SES sandbox</h2>
+
+            <p>Until you do this, your domain address can only send to addresses you have verified in SES. Getting mail works fine. Sending to anyone else bounces, even a reply.</p>
+
+            <p>In the SES console for YOUR_REGION, go to Account dashboard, then Request production access. Here is a sample use case description. Change it so it is true for you:</p>
+
+            <blockquote style="border-left: 3px solid #81D8D0; padding-left: 1rem; color: var(--text-dim); font-style: italic; margin: 1.5rem 0;">
+                Personal business email for one address, YOUR_MAILBOX@YOUR_DOMAIN. I send one to one replies to clients and contacts from Gmail through SES SMTP. Low volume, under 50 emails a day. The domain is verified with DKIM, a custom MAIL FROM domain, SPF, and DMARC. Bounces and complaints go to the same mailbox. I do not send marketing or bulk email.
+            </blockquote>
+
+            <p>AWS usually answers in about a day. Be specific and honest. Vague requests get denied.</p>
+
+            <p>Once approved, send from your domain address to an account that is not yours. Have them look at the original message headers. You want DKIM: PASS and SPF: PASS for your domain.</p>
+
+            <p>After a couple weeks, look at the DMARC reports that come to your address. If everything real is passing, change the DMARC record in main.tf to:</p>
+<pre><code>v=DMARC1; p=quarantine; rua=mailto:YOUR_MAILBOX@YOUR_DOMAIN; fo=1</code></pre>
+            <p>That tells other servers to send anything that fails your checks to spam. It stops people from faking emails from your domain.</p>
+
+            <h2>Gotchas I hit along the way</h2>
+
+            <table>
+                <tr><th>Problem</th><th>What happened</th><th>Fix</th></tr>
+                <tr><td>Terraform upgrade did not stick</td><td>Chocolatey needs an admin window, and a failed try left a stale shim</td><td>Run as admin, then <code>choco install terraform --force -y</code></td></tr>
+            </table>
+
+            <p>If you take one thing from this post: always read the plan before you type yes. It tells you exactly what is about to change. If anything says change or destroy and you did not expect it, stop.</p>
+
+            <p>If you build this, let me know how it goes.</p>
+
+            <p><em>Coming soon: Part 2. I will show you how to take this project further and fix the security risks above.</em></p>
+
+            <hr style="margin: 3rem 0; border: none; border-top: 1px solid var(--border-color);">
+
+            <p><a href="https://github.com/JenMagruder/aws-domain-email" target="_blank" rel="noopener noreferrer" style="color: #81D8D0;">View the full project on GitHub</a> or connect with me on <a href="https://www.linkedin.com/in/jennifer-magruder" target="_blank" rel="noopener noreferrer" style="color: #81D8D0;">LinkedIn</a>.</p>
+
+        </div>
+
+        <a href="../index.html#blog" class="back-link" style="margin-top: 3rem;">
+            <i class="fas fa-arrow-left"></i> Back to Portfolio
+        </a>
+    </article>
+</body>
+</html>
