@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Domain Email on AWS, Part 2: Secure State and a Pipeline - Jen Magruder</title>
+    <meta name="description" content="Move your Terraform state to S3, lock it with a KMS key, and add a pipeline that plans, waits for your approval, then applies.">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .blog-post {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        .blog-post-header {
+            margin-bottom: 3rem;
+        }
+
+        .blog-title {
+            font-size: 2.5rem;
+            color: var(--text-bright);
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .blog-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-dim);
+            margin-bottom: 2rem;
+            font-style: italic;
+            line-height: 1.6;
+        }
+
+        .blog-post-meta {
+            display: flex;
+            gap: 2rem;
+            color: var(--text-dim);
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .blog-post-meta i {
+            color: #81D8D0;
+            margin-right: 0.5rem;
+        }
+
+        .blog-content {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--text-color);
+        }
+
+        .blog-content h2 {
+            font-size: 1.8rem;
+            color: var(--text-bright);
+            margin-top: 3rem;
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .blog-content h3 {
+            font-size: 1.4rem;
+            color: #81D8D0;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .blog-content p {
+            margin-bottom: 1.5rem;
+        }
+
+        .blog-content ul, .blog-content ol {
+            margin-bottom: 1.5rem;
+            padding-left: 2rem;
+        }
+
+        .blog-content li {
+            margin-bottom: 0.5rem;
+        }
+
+        .blog-content code {
+            background: rgba(129, 216, 208, 0.08);
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #81D8D0;
+            border: 1px solid var(--border-color);
+        }
+
+        .blog-content pre {
+            background: #0a1420;
+            color: #c8d8f0;
+            padding: 1.5rem;
+            border-radius: 4px;
+            overflow-x: auto;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .blog-content pre code {
+            background: none;
+            color: #81D8D0;
+            padding: 0;
+            border: none;
+        }
+
+        .blog-content strong {
+            color: var(--text-bright);
+            font-weight: 600;
+        }
+
+        .blog-content em {
+            color: #81D8D0;
+            font-style: italic;
+        }
+
+        .blog-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        .blog-content th {
+            background: rgba(129, 216, 208, 0.1);
+            color: var(--text-bright);
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border: 1px solid var(--border-color);
+        }
+
+        .blog-content td {
+            padding: 0.65rem 1rem;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            vertical-align: top;
+        }
+
+        .blog-content tr:nth-child(even) td {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #81D8D0;
+            text-decoration: none;
+            font-weight: 500;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            gap: 0.75rem;
+        }
+
+        .back-link i {
+            transition: transform 0.3s ease;
+        }
+
+        .back-link:hover i {
+            transform: translateX(-3px);
+        }
+
+        .github-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1.2rem;
+            background: rgba(129, 216, 208, 0.1);
+            border: 1px solid #81D8D0;
+            border-radius: 4px;
+            color: #81D8D0;
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            margin-bottom: 2rem;
+        }
+
+        .github-link:hover {
+            background: #81D8D0;
+            color: var(--primary-color);
+        }
+
+        .warning-box {
+            background: rgba(255, 200, 0, 0.07);
+            border: 1px solid rgba(255, 200, 0, 0.3);
+            border-radius: 4px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-color);
+            font-size: 0.95rem;
+        }
+
+        .warning-box strong {
+            color: #f0c040;
+        }
+
+        @media (max-width: 768px) {
+            .blog-post {
+                padding: 2rem 1rem;
+            }
+
+            .blog-title {
+                font-size: 2rem;
+            }
+
+            .blog-content {
+                font-size: 1rem;
+            }
+
+            .blog-post-meta {
+                gap: 1rem;
+            }
+
+            .blog-content table {
+                font-size: 0.85rem;
+            }
+
+            .blog-content td, .blog-content th {
+                padding: 0.5rem 0.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <article class="blog-post">
+        <a href="../index.html#blog" class="back-link">
+            <i class="fas fa-arrow-left"></i> Back to Portfolio
+        </a>
+
+        <header class="blog-post-header">
+            <h1 class="blog-title">Custom Domain Email on AWS, Part 2: Secure State and a Pipeline</h1>
+            <p class="blog-subtitle">Move your Terraform state off your laptop, lock it with KMS, and deploy through a pipeline you approve. Your email keeps working the whole time.</p>
+            <div class="blog-post-meta">
+                <span><i class="far fa-calendar"></i>December 2026</span>
+                <span><i class="far fa-clock"></i>10 min read</span>
+                <span><i class="fas fa-tag"></i>AWS, Terraform, KMS</span>
+            </div>
+            <a href="https://github.com/JenMagruder/aws-domain-email" target="_blank" rel="noopener noreferrer" class="github-link">
+                <i class="fab fa-github"></i> View on GitHub
+            </a>
+        </header>
+
+        <div class="blog-content">
+
+            <p>In Part 1, we built email at your own domain on AWS. SES gets the mail, a Lambda forwards it to Gmail, and you reply as your domain. All in Terraform, for about 50 cents a month.</p>
+
+            <p>But there was one thing I did not love. Terraform keeps a state file, and that file has your SMTP password in it. Basically, it stays on your local state.</p>
+
+            <p>If someone gets that file, they can send email as you. If your laptop dies, that file is gone too.</p>
+
+            <p>So in Part 2, we are moving your state to S3 and locking it with a KMS key. Then we are adding a pipeline. You push, you approve, it deploys. No more running Terraform from your laptop.</p>
+
+            <p>You will not redeploy anything. Your email keeps working the whole time.</p>
+
+            <h2>What you are building</h2>
+
+            <table>
+                <tr><th>Piece</th><th>Folder</th><th>What it does</th></tr>
+                <tr><td>KMS key</td><td>bootstrap</td><td>Encrypts your state</td></tr>
+                <tr><td>S3 bucket</td><td>bootstrap</td><td>Holds your state</td></tr>
+                <tr><td>Pipeline</td><td>pipeline</td><td>Plans, waits for you to approve, then applies</td></tr>
+            </table>
+
+            <p><strong>Why KMS?</strong> Plain S3 encryption is free, but anyone who can read the bucket can read your state. KMS adds a second lock.</p>
+
+            <p><strong>Why a separate bootstrap folder?</strong> The state bucket can not store its own state. So bootstrap is a small project you run once by hand, and its state stays local. It has no secrets in it.</p>
+
+            <p><strong>Which terminal?</strong> On Mac, Linux, or WSL using bash, the commands work as written. In Windows PowerShell, put quotes around any backend config flag. In Command Prompt, use <code>copy</code> instead of <code>cp</code>.</p>
+
+            <h3>Where everything lives</h3>
+
+<pre><code>aws-domain-email/            the root folder. Part 1 lives here.
+├── main.tf                  in the root folder. You edit this one in Step 5.
+├── versions.tf              in the root folder. You uncomment the backend line in Step 3.
+├── backend.hcl              in the root folder. You create this in Step 2.
+├── bootstrap/               a folder inside the root folder. Step 1.
+│   └── main.tf              in the bootstrap folder. You do not edit this one.
+├── pipeline/                a folder inside the root folder. Step 7.
+│   └── main.tf              in the pipeline folder. You do not edit this one.
+└── buildspec/               a folder inside the root folder. You do not edit these.</code></pre>
+
+            <p>There are three main.tf files. Each step says which folder you are in.</p>
+
+            <h2>Step 1: Build the state bucket</h2>
+
+            <p><strong>Folder: bootstrap.</strong></p>
+
+            <p>Pull the latest code. The repo only has terraform.tfvars.example, so create your own terraform.tfvars by copying it:</p>
+
+<pre><code>cd bootstrap
+cp terraform.tfvars.example terraform.tfvars</code></pre>
+
+            <p>Open the new <code>bootstrap/terraform.tfvars</code> and set your region. It has to match the region you used in Part 1:</p>
+
+<pre><code>region = "us-east-1"</code></pre>
+
+            <p>Then build it:</p>
+
+<pre><code>terraform init
+terraform plan
+terraform apply</code></pre>
+
+            <p>The plan should say 7 to add, 0 to change, 0 to destroy. Read it before you type yes. Same rule as Part 1.</p>
+
+            <h3>Optional: versioning</h3>
+
+            <p>Every time you run terraform apply, your state file gets overwritten. Versioning makes S3 keep the old copies. If your state ever gets corrupted, or you delete something by mistake, you can grab an older copy from the S3 console.</p>
+
+            <p>I did not use it for this project. But it is there if you want it.</p>
+
+            <p>The catch is that every old copy still has your SMTP password in it. So there is a second block that deletes old copies after 90 days.</p>
+
+            <p>Cost: less than a penny a month. The state file is only a few KB, and S3 charges by the GB.</p>
+
+            <p>To turn it on, open <code>bootstrap/main.tf</code> and uncomment both optional blocks before you apply. Then the plan says 9 to add instead of 7.</p>
+
+            <h3>Get your values</h3>
+
+            <p>When the apply finishes, run:</p>
+
+<pre><code>terraform output -raw backend_hcl</code></pre>
+
+            <p>It prints your bucket name, region, and KMS key. You need them in the next step.</p>
+
+            <h2>Step 2: Create backend.hcl</h2>
+
+            <p><strong>Folder: the main folder.</strong></p>
+
+            <p>The repo only has backend.hcl.example. Create your own by making a copy of it in the main folder and naming it backend.hcl. Open it and paste in your values from the output.</p>
+
+            <p>It should look like this, with your own bucket, region, and key:</p>
+
+<pre><code>bucket       = "aws-domain-email-tfstate-123456789012"
+key          = "aws-domain-email/terraform.tfstate"
+region       = "us-east-1"
+encrypt      = true
+kms_key_id   = "arn:aws:kms:us-east-1:123456789012:key/your-key-id"
+use_lockfile = true</code></pre>
+
+            <p><code>use_lockfile</code> stops two applies from running at the same time. You used to need a DynamoDB table for that. Since Terraform 1.10, S3 can do it on its own.</p>
+
+            <h2>Step 3: Turn on the S3 backend</h2>
+
+            <p><strong>Folder: the main folder.</strong></p>
+
+            <p>Open <code>versions.tf</code> in the main folder. Find this line and uncomment it:</p>
+
+<pre><code>backend "s3" {}</code></pre>
+
+            <p>It is empty on purpose. Terraform fills it in from backend.hcl. That way your bucket name and account ID never end up in the code.</p>
+
+            <h2>Step 4: Move your state to S3</h2>
+
+            <p><strong>Folder: the main folder.</strong></p>
+
+<pre><code>terraform init -migrate-state -backend-config=backend.hcl</code></pre>
+
+            <p>On Windows PowerShell, put quotes around the whole flag. Otherwise PowerShell splits it at the dot and Terraform gets confused:</p>
+
+<pre><code>terraform init -migrate-state "-backend-config=backend.hcl"</code></pre>
+
+            <p>Mac, Linux, and WSL do not need the quotes.</p>
+
+            <p>Terraform sees your local state and asks if you want to copy it to S3. Type yes.</p>
+
+            <p>Then run a plan:</p>
+
+<pre><code>terraform plan</code></pre>
+
+            <p>It should say No changes. That is how you know it worked. Terraform found your state in S3, and it matches what is running in AWS.</p>
+
+            <p>If the plan wants to add or destroy anything, stop. Do not apply. That means Terraform is looking at the wrong state, so check your backend.hcl.</p>
+
+            <p>Once the plan is clean, delete terraform.tfstate and terraform.tfstate.backup from the main folder. They still have your SMTP password in them, and S3 has the real copy now.</p>
+
+            <h2>How the pipeline works</h2>
+
+            <ol>
+                <li>You push to GitHub.</li>
+                <li>CodeBuild runs terraform plan and saves the plan.</li>
+                <li>You get an email. Read the plan in the logs, then approve or reject.</li>
+                <li>CodeBuild applies the exact plan you approved.</li>
+            </ol>
+
+            <p>It does not plan again before it applies. What you approved is what runs. If something changed in between, Terraform refuses the old plan.</p>
+
+            <p>The saved plan can hold your SMTP password, so the pipeline's bucket is encrypted with the same KMS key and deletes everything after 30 days.</p>
+
+            <h3>Why the receipt rules move</h3>
+
+            <p>The pipeline needs permission to change your mail setup. I wanted it to only touch this project's stuff. That works for everything except one thing.</p>
+
+            <p>The SES receipt rule actions do not support resource ARNs in IAM. The only thing IAM accepts is "*". So if the pipeline managed the receipt rules, it would need a wildcard. Anyone who got into the pipeline could point your inbound mail anywhere.</p>
+
+            <p>So the receipt rules move into a new pipeline folder that you run by hand. The pipeline can deploy the main project, but it can not touch the receipt rules or its own permissions. So it can not give itself more access.</p>
+
+            <h2>Step 5: Hand off the receipt rules</h2>
+
+            <p><strong>Folder: the main folder.</strong> Not bootstrap, not pipeline.</p>
+
+            <p>Open <code>main.tf</code> in the main folder and find the Receipt rules section. Comment out the three resources, then uncomment the three removed blocks under them.</p>
+
+            <p>A removed block with <code>destroy = false</code> tells Terraform to stop tracking something without deleting it. Your mail keeps working.</p>
+
+<pre><code>terraform plan</code></pre>
+
+            <p>It should say the three receipt rule resources will no longer be managed by Terraform, with nothing to add, change, or destroy. If it says destroy, stop. Then:</p>
+
+<pre><code>terraform apply</code></pre>
+
+            <h2>Step 6: Put the repo on your GitHub</h2>
+
+            <p><strong>Folder: the main folder.</strong></p>
+
+            <p>The pipeline pulls from GitHub, so it needs your own copy. Fork the repo on GitHub, then point your local copy at your fork:</p>
+
+<pre><code>git remote set-url origin https://github.com/YOUR_USERNAME/aws-domain-email.git</code></pre>
+
+            <p>Commit your changes to versions.tf and main.tf, but do not push yet. The pipeline is not built yet.</p>
+
+            <p>Your terraform.tfvars and backend.hcl stay off GitHub. The pipeline gets those values another way.</p>
+
+            <h2>Step 7: Build the pipeline</h2>
+
+            <p><strong>Folder: pipeline.</strong></p>
+
+            <p>The repo only has terraform.tfvars.example here too, so create your own terraform.tfvars by copying it:</p>
+
+<pre><code>cd pipeline
+cp terraform.tfvars.example terraform.tfvars</code></pre>
+
+            <p>Open the new one in the pipeline folder and fill it in. The first five values are the same as your main terraform.tfvars. Then add:</p>
+
+            <table>
+                <tr><th>Value</th><th>What to put</th></tr>
+                <tr><td>github_repo</td><td>Your fork, like yourname/aws-domain-email</td></tr>
+                <tr><td>approval_email</td><td>Where the approve email goes</td></tr>
+                <tr><td>terraform_version</td><td>Run terraform version and use that number</td></tr>
+            </table>
+
+            <p>The pipeline has to run the same version you do, or newer. Older Terraform can not read state that a newer one wrote.</p>
+
+            <p>This folder keeps its state in the same S3 bucket, under its own key:</p>
+
+<pre><code>terraform init -backend-config=../backend.hcl -backend-config=key=aws-domain-email/pipeline.tfstate
+terraform plan</code></pre>
+
+            <p>On PowerShell, put quotes around each <code>-backend-config=...</code> flag.</p>
+
+            <p>The plan should say 3 to import, 18 to add, 0 to change, 0 to destroy. The 3 imports are your receipt rules moving in. Then:</p>
+
+<pre><code>terraform apply</code></pre>
+
+            <p>The pipeline's role can read and write the main state file, but not this one.</p>
+
+            <h2>Step 8: Approve GitHub and the email</h2>
+
+            <p><strong>In the AWS console.</strong></p>
+
+            <p>Terraform creates the GitHub connection, but AWS needs you to say yes once.</p>
+
+            <ol>
+                <li>In the AWS console, search for CodePipeline.</li>
+                <li>Go to Settings, then Connections.</li>
+                <li>Click your connection, then Update pending connection, and sign in to GitHub.</li>
+            </ol>
+
+            <p>Then check your email for a message from AWS Notifications and confirm the subscription. That is how the approve emails get to you.</p>
+
+            <h2>Step 9: Push and watch it run</h2>
+
+            <p><strong>Folder: the main folder.</strong> Go back up out of pipeline first.</p>
+
+<pre><code>git push</code></pre>
+
+            <p>Open CodePipeline in the console. You will see Source, Plan, Approve, and Apply.</p>
+
+            <p>When it gets to Approve, open the Plan stage logs. It should say No changes, since you already applied everything by hand. Approve it from the email or the console.</p>
+
+            <p>The pipeline also runs once when it is created. That first run fails because the GitHub connection was not approved yet. That is fine. Your push starts a new one.</p>
+
+            <p>From now on, every push to main goes through the pipeline.</p>
+
+            <h2>Cost</h2>
+
+            <p>This adds about $1 a month. That is the KMS key. The buckets and the requests are pennies. The pipeline costs a few cents each time it runs, since CodeBuild and CodePipeline charge by the minute and a run takes a few minutes.</p>
+
+            <p>So the whole setup goes from about 50 cents to about $1.50 a month on free tier. Still cheaper than any paid mailbox.</p>
+
+            <p>Someone in the Part 1 comments brought up spam, and they are right. That is still the biggest downside of this setup. I am looking at fixes for that and the other risks from Part 1.</p>
+
+            <p>If you build this, let me know how it goes.</p>
+
+            <hr style="margin: 3rem 0; border: none; border-top: 1px solid var(--border-color);">
+
+            <p><a href="https://github.com/JenMagruder/aws-domain-email" target="_blank" rel="noopener noreferrer" style="color: #81D8D0;">View the full project on GitHub</a> or connect with me on <a href="https://www.linkedin.com/in/jennifer-magruder" target="_blank" rel="noopener noreferrer" style="color: #81D8D0;">LinkedIn</a>.</p>
+
+                </div>
+
+        <a href="../index.html#blog" class="back-link" style="margin-top: 3rem;">
+            <i class="fas fa-arrow-left"></i> Back to Portfolio
+        </a>
+    </article>
+</body>
+</html>
