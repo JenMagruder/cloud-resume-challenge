@@ -187,6 +187,26 @@
                     <h3 class="section-title">Cloud & Infrastructure</h3>
 
                     <div class="project-card">
+                        <h3>Custom Domain Email on AWS</h3>
+                        <p>Built email at my own domain without paying for a mailbox. Mail comes in through Amazon SES, gets saved to S3, and a Lambda function forwards it to Gmail. I reply from Gmail and it goes out as my domain address, signed with DKIM. Route 53 holds the MX, SPF, and DMARC records. Everything is in Terraform and the whole thing costs about 50 cents a month. In Part 2 I moved the Terraform state to an S3 bucket encrypted with a KMS key, then built a CodePipeline and CodeBuild pipeline that plans, waits for my approval by email, and applies the exact plan I approved. The pipeline role is scoped to this project and can not change its own permissions.</p>
+                        <div class="tech-stack">
+                            <span><i class="fab fa-aws"></i> SES</span>
+                            <span><i class="fab fa-aws"></i> Lambda</span>
+                            <span><i class="fab fa-aws"></i> S3</span>
+                            <span><i class="fab fa-aws"></i> Route 53</span>
+                            <span><i class="fab fa-aws"></i> KMS</span>
+                            <span><i class="fab fa-aws"></i> CodePipeline</span>
+                            <span><i class="fab fa-aws"></i> CodeBuild</span>
+                            <span><i class="fab fa-aws"></i> IAM</span>
+                            <span><i class="fas fa-code"></i> Terraform</span>
+                            <span><i class="fab fa-python"></i> Python</span>
+                        </div>
+                        <a href="https://github.com/JenMagruder/aws-domain-email" target="_blank" rel="noopener noreferrer" class="project-link">
+                            <i class="fab fa-github"></i> View Project
+                        </a>
+                    </div>
+
+                    <div class="project-card">
                         <h3>Theory Trove</h3>
                         <p>A fan theory board for Sarah J. Maas readers built as a full production deployment on AWS. React frontend served by Nginx and a Python Flask backend run as containers on ECS Fargate in private subnets. An Application Load Balancer handles routing in public subnets with path-based rules for frontend and API traffic. DynamoDB stores theories and reactions. SNS delivers contact form submissions. All secrets managed through AWS Secrets Manager. Custom VPC with public and private subnets, NAT Gateway, and Internet Gateway. HTTPS enforced via ALB listener rule with ACM certificate. Anonymous theory submissions with six Maasverse reactions per theory and IP rate limiting to prevent spam.</p>
                         <div class="tech-stack">
